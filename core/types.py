@@ -1,0 +1,79 @@
+from datetime import datetime, timezone
+from enum import Enum
+import uuid
+from dataclasses import dataclass, field
+
+# -------------- Task ---------------
+
+
+class Complexity(Enum):
+    NEW = "New"
+    HARD = "Hard"
+    EASY = "Easy"
+    NORMAL = "Normal"
+
+
+@dataclass(frozen=True, slots=True)
+class Estimation:
+    duration: int  # In hours
+    confidence: int
+    focus: int
+    complexity: Complexity = Complexity.NORMAL
+
+    def __post_init__(self):
+        if self.duration <= 0:
+            raise ValueError("duration must be > 0")
+        if not (1 <= self.confidence <= 10):
+            raise ValueError("confidence must be between 1 and 10")
+        if not (1 <= self.focus <= 10):
+            raise ValueError("confidence must be between 1 and 10")
+
+
+@dataclass(slots=True)
+class Task:
+    title: str
+    estimation: Estimation
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+    start: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    end: datetime | None = None
+
+    def __post_init__(self):
+        if self.end and self.end < self.start:
+            raise ValueError("end cannot be before start")
+
+
+# ---------------- Interruption -------------
+
+
+@dataclass(slots=True)
+class Interruption:
+    title: str
+    task_id: uuid.UUID
+    start: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    end: datetime | None = None
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+    def __post_init__(self):
+        if not isinstance(self.task_id, uuid.UUID):
+            raise TypeError("task_id must be a UUID")
+
+        if self.end and self.end < self.start:
+            raise ValueError("end cannot be before start")
+
+
+# --------------- Reflection -----------------
+
+
+@dataclass(slots=True)
+class Reflection:
+    focus: int
+    task_id: uuid.UUID
+    complexity: Complexity = Complexity.NORMAL
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+    def __post_init__(self):
+        if not isinstance(self.task_id, uuid.UUID):
+            raise TypeError("task_id must be a UUID")
+
+        if not (1 <= self.focus <= 10):
+            raise ValueError("confidence must be between 1 and 10")
