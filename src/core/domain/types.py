@@ -61,6 +61,18 @@ class Task:
 
         return Task(title=title, estimation=estimation)
 
+    def complete(self, completed_at: datetime) -> None:
+        if completed_at.tzinfo is None:
+            raise ValueError("completed_at must be timezone_aware")
+
+        if completed_at < self.start:
+            raise ValueError("Task cannot complete before it starts")
+
+        if self.end is not None:
+            raise ValueError("Task already completed")
+
+        self.end = completed_at
+
 
 # ---------------- Interruption -------------
 
