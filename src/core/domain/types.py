@@ -41,6 +41,26 @@ class Task:
         if self.end and self.end < self.start:
             raise ValueError("end cannot be before start")
 
+    @staticmethod
+    def create(
+        title: str,
+        estimation_duration: int,
+        confidence: int,
+        focus: int,
+        complexity: Complexity,
+    ) -> "Task":
+        if not title:
+            raise ValueError("Title required")
+
+        estimation = Estimation(
+            duration=estimation_duration,
+            confidence=confidence,
+            focus=focus,
+            complexity=complexity,
+        )
+
+        return Task(title=title, estimation=estimation)
+
 
 # ---------------- Interruption -------------
 
