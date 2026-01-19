@@ -3,6 +3,12 @@ from enum import Enum
 import uuid
 from dataclasses import dataclass, field
 
+
+# -------------- utils
+def utc_now():
+    return datetime.now(tz=timezone.utc)
+
+
 # -------------- Task ---------------
 
 
@@ -91,6 +97,19 @@ class Interruption:
 
         if self.end and self.end < self.start:
             raise ValueError("end cannot be before start")
+
+    @staticmethod
+    def create(title: str, task_id: uuid.UUID) -> "Interruption":
+        if not title:
+            raise ValueError("Title required")
+
+        return Interruption(title=title, task_id=task_id)
+
+    def stop(self):
+        if self.end is not None:
+            raise ValueError("Interruption is already stopped")
+
+        self.end = utc_now()
 
 
 # --------------- Reflection -----------------

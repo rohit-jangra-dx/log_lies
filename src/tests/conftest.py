@@ -2,8 +2,9 @@ from typing import Iterable
 import uuid
 import pytest
 
+from core.ports.interruption_repository import InterruptionRepository
 from core.ports.task_repository import TaskRepository
-from core.domain.types import Task
+from core.domain.types import Interruption, Task
 
 
 @pytest.fixture
@@ -28,3 +29,29 @@ def task_repo():
             return self._tasks.values()
 
     return FakeTaskRepo()
+
+
+@pytest.fixture
+def interruption_repo():
+    """returns an implementation of Interruptionrepository for tmp storage access"""
+
+    class FakeInterruptionRepo(InterruptionRepository):
+        def __init__(self) -> None:
+            self._interruption = {}
+
+        def create_interruption(self, interruption: Interruption) -> uuid.UUID:
+            self._interruption[interruption.id] = interruption
+            return interruption.id
+
+        def get_interruption(self, interruption_id: uuid.UUID) -> Interruption:
+            return self._interruption[interruption_id]
+
+        def update_interruption(
+            self, interruption_id: uuid.UUID, interruption: Interruption
+        ) -> None:
+            self._interruption[interruption_id] = interruption
+
+        def list_interruptions(self) -> Iterable[Interruption]:
+            return self._interruption.values()
+
+    return FakeInterruptionRepo()
