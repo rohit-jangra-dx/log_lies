@@ -67,17 +67,11 @@ class Task:
 
         return Task(title=title, estimation=estimation)
 
-    def complete(self, completed_at: datetime) -> None:
-        if completed_at.tzinfo is None:
-            raise ValueError("completed_at must be timezone_aware")
-
-        if completed_at < self.start:
-            raise ValueError("Task cannot complete before it starts")
-
+    def complete(self) -> None:
         if self.end is not None:
             raise ValueError("Task already completed")
 
-        self.end = completed_at
+        self.end = utc_now()
 
 
 # ---------------- Interruption -------------
@@ -128,3 +122,7 @@ class Reflection:
 
         if not (1 <= self.focus <= 10):
             raise ValueError("confidence must be between 1 and 10")
+
+    @staticmethod
+    def create(focus: int, task_id: uuid.UUID, complexity: Complexity) -> "Reflection":
+        return Reflection(focus=focus, task_id=task_id, complexity=complexity)

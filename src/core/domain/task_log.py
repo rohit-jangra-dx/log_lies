@@ -27,9 +27,9 @@ class TaskLog:
 
         return self.repo.create_task(task)
 
-    def update_task(self, task_id: uuid.UUID, completed_at: datetime.datetime) -> None:
+    def update_task(self, task_id: uuid.UUID) -> None:
         """udpates the task"""
         task = self.repo.get_task(task_id=task_id)
-        task.complete(completed_at=completed_at)
+        task.complete()
 
         self.repo.update_task(task_id, task)

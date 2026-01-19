@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from uuid import UUID
 import pytest
 
@@ -28,36 +28,17 @@ def test_complete_task_sets_end_time(task_repo):
         focus=4,
     )
 
-    completed_at = datetime.now(timezone.utc)
-
-    log.update_task(task_id, completed_at)
+    log.update_task(task_id)
 
     task = task_repo.get_task(task_id)
-    assert task.end == completed_at
-
-
-def test_complete_task_rejects_invalid_completion_time(task_repo):
-    log = TaskLog(task_repo)
-
-    task_id = log.add_task(
-        title="fake task",
-        estimation_duration=1,
-        confidence=5,
-        focus=4,
-    )
-
-    # completion before task start (invalid)
-    invalid_completed_at = datetime.now(timezone.utc) - timedelta(days=1)
-
-    with pytest.raises(ValueError):
-        log.update_task(task_id, invalid_completed_at)
+    assert task.end is not None
 
 
 def test_update_nonexistent_task_raises(task_repo):
     log = TaskLog(task_repo)
 
     with pytest.raises(KeyError):
-        log.update_task(UUID(int=0), datetime.now(timezone.utc))
+        log.update_task(UUID(int=0))
 
 
 def test_complete_task_twice_is_rejected(task_repo):
@@ -69,21 +50,7 @@ def test_complete_task_twice_is_rejected(task_repo):
         focus=4,
     )
     completed_at = datetime.now(timezone.utc)
-    log.update_task(task_id, completed_at)
+    log.update_task(task_id)
 
     with pytest.raises(ValueError):
-        log.update_task(task_id, completed_at)
-
-
-def test_complete_task_requires_timezone_aware_datetime(task_repo):
-    log = TaskLog(task_repo)
-
-    task_id = log.add_task(
-        title="fake task",
-        estimation_duration=1,
-        confidence=5,
-        focus=4,
-    )
-
-    with pytest.raises(ValueError):
-        log.update_task(task_id, datetime.now())
+        log.update_task(task_id)

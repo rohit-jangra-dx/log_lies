@@ -24,7 +24,14 @@ def test_stop_interruption_successfully(interruption_repo):
     assert isinstance(obj, Interruption) and not obj.end == None
 
 
-def test_stop_interruption_two_times_causes_value_error(interruption_repo):
+def test_update_nonexistent_task_raises(interruption_repo):
+    log = Interruptor(interruption_repo)
+
+    with pytest.raises(KeyError):
+        log.update_interruption(UUID(int=0))
+
+
+def test_stop_interruption_twice_is_rejected(interruption_repo):
     interruptor = Interruptor(interruption_repo)
 
     i_id = interruptor.add_interruption(title="fake_interruption", task_id=uuid4())
