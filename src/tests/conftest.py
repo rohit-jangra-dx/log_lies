@@ -2,9 +2,11 @@ from typing import Iterable
 import uuid
 import pytest
 
+from core.domain import reflector
 from core.ports.interruption_repository import InterruptionRepository
+from core.ports.reflection_repository import ReflectionRepository
 from core.ports.task_repository import TaskRepository
-from core.domain.types import Interruption, Task
+from core.domain.types import Interruption, Reflection, Task
 
 
 @pytest.fixture
@@ -55,3 +57,24 @@ def interruption_repo():
             return self._interruption.values()
 
     return FakeInterruptionRepo()
+
+
+@pytest.fixture
+def reflection_repo():
+    """returns an implementation of Reflectionrepository for tmp storage access"""
+
+    class FakeReflectionRepository(ReflectionRepository):
+        def __init__(self) -> None:
+            self._reflection = {}
+
+        def create_reflection(self, reflection: Reflection) -> uuid.UUID:
+            self._reflection[reflection.id] = reflection
+            return reflection.id
+
+        def get_reflection(self, reflection_id: uuid.UUID) -> Reflection:
+            return self._reflection[reflection_id]
+
+        def list_reflection(self) -> Iterable[Reflection]:
+            return self._reflection.values()
+
+    return FakeReflectionRepository()

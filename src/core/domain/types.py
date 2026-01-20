@@ -121,7 +121,7 @@ class Reflection:
             raise TypeError("task_id must be a UUID")
 
         if not (1 <= self.focus <= 10):
-            raise ValueError("confidence must be between 1 and 10")
+            raise ValueError("focus must be between 1 and 10")
 
     @staticmethod
     def create(focus: int, task_id: uuid.UUID, complexity: Complexity) -> "Reflection":
