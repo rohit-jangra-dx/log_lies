@@ -1,12 +1,48 @@
 from typing import Iterable
 import uuid
-import pytest
 
-from core.domain import reflector
+import pytest
+from faker import Faker
+
+from core.ports.context_switch_repository import ContextSwitchRepository
 from core.ports.interruption_repository import InterruptionRepository
 from core.ports.reflection_repository import ReflectionRepository
 from core.ports.task_repository import TaskRepository
-from core.domain.types import Interruption, Reflection, Task
+from core.domain.types import (
+    Complexity,
+    ContextSwitch,
+    Estimation,
+    Interruption,
+    Reflection,
+    Task,
+)
+
+faker = Faker()
+
+
+@pytest.fixture
+def task_factory():
+    """Factory for creating fake tasks"""
+
+    def _create_task():
+        return Task(
+            title=faker.sentence(nb_words=3),
+            estimation=Estimation(
+                duration=faker.random_int(min=1),
+                confidence=faker.random_int(min=1, max=10),
+                focus=faker.random_int(min=10, max=10),
+                complexity=faker.random_element(
+                    [
+                        Complexity.EASY,
+                        Complexity.NORMAL,
+                        Complexity.HARD,
+                        Complexity.NEW,
+                    ]
+                ),
+            ),
+        )
+
+    return _create_task
 
 
 @pytest.fixture
@@ -78,3 +114,30 @@ def reflection_repo():
             return self._reflection.values()
 
     return FakeReflectionRepository()
+
+
+@pytest.fixture
+def context_repo():
+    """returns an implementatin of ContextSwitchRepository for tmp storage access"""
+
+    class FakeContextSwitchRepository(ContextSwitchRepository):
+        def __init__(self) -> None:
+            self._contexts = {}
+
+        def create(self, context_switch: ContextSwitch) -> uuid.UUID:
+            self._contexts[context_switch.id] = context_switch
+            return context_switch.id
+
+        def update(self, c_id: uuid.UUID, context_switch: ContextSwitch) -> None:
+            self._contexts[c_id] = context_switch
+
+        def get_by_id(self, c_id: uuid.UUID) -> ContextSwitch:
+            return self._contexts[c_id]
+
+        def list(self) -> Iterable[ContextSwitch]:
+            return self._contexts.values()
+
+        def get_by_open(self) -> Iterable[ContextSwitch]:
+            return (ctx for ctx in self._contexts.values() if ctx.end is None)
+
+    return FakeContextSwitchRepository()

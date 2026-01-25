@@ -126,3 +126,29 @@ class Reflection:
     @staticmethod
     def create(focus: int, task_id: uuid.UUID, complexity: Complexity) -> "Reflection":
         return Reflection(focus=focus, task_id=task_id, complexity=complexity)
+
+
+# --------------- Context Switch --------------
+
+
+@dataclass(slots=True)
+class ContextSwitch:
+    from_: uuid.UUID
+    to_: uuid.UUID
+    start: datetime = field(default_factory=utc_now)
+    end: datetime | None = None
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+    def __post_init__(self):
+        if self.end and self.end < self.start:
+            raise ValueError("end cannot be before start")
+
+    @staticmethod
+    def create(from_: uuid.UUID, to_: uuid.UUID) -> "ContextSwitch":
+        return ContextSwitch(from_=from_, to_=to_)
+
+    def close(self):
+        if self.end is not None:
+            raise ValueError("Context already closed")
+
+        self.end = utc_now()
