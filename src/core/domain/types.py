@@ -40,7 +40,7 @@ class Task:
     title: str
     estimation: Estimation
     id: uuid.UUID = field(default_factory=uuid.uuid4)
-    start: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    start: datetime = field(default_factory=utc_now)
     end: datetime | None = None
 
     def __post_init__(self):
@@ -81,7 +81,7 @@ class Task:
 class Interruption:
     title: str
     task_id: uuid.UUID
-    start: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    start: datetime = field(default_factory=utc_now)
     end: datetime | None = None
     id: uuid.UUID = field(default_factory=uuid.uuid4)
 
@@ -114,6 +114,7 @@ class Reflection:
     focus: int
     task_id: uuid.UUID
     complexity: Complexity = Complexity.NORMAL
+    created_at: datetime = field(default_factory=utc_now)
     id: uuid.UUID = field(default_factory=uuid.uuid4)
 
     def __post_init__(self):
@@ -152,3 +153,65 @@ class ContextSwitch:
             raise ValueError("Context already closed")
 
         self.end = utc_now()
+
+
+# ----------------Insight----------------------
+
+
+@dataclass(frozen=True, slots=True)
+class TaskDurationInsight:
+    # Estimate vs actual
+    planned_minutes: int
+    actual_minutes: int | None
+    error_minutes: int | None
+    abs_error_minutes: int | None
+    error_ratio: float | None  # actual / planned
+
+
+@dataclass(frozen=True, slots=True)
+class TaskCalibrationInsight:
+    # Difficulty & calibration
+    planned_complexity: Complexity
+    reflected_complexity: Complexity | None
+    difficulty_match: bool | None
+
+    planned_confidence: int
+    average_reflected_focus: float | None
+    reflection_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class TaskInterruptionInsight:
+    # Interruptions
+    interruption_count: int
+    interruption_total_minutes: int
+    interruption_ratio: float | None  # interruption time / actual time
+
+
+@dataclass(frozen=True, slots=True)
+class TaskContextSwitchInsight:
+    # Context switches
+    context_switches_in: int
+    context_switches_out: int
+    context_switch_rate_per_hour: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Insight:
+    """Diagnostic summary for a single task.
+
+    This is a read-only value object derived from Tasks, Interruptions,
+    Reflections and ContextSwitches. It does not get mutated or persisted
+    directly; the Inferencer is responsible for constructing it.
+    """
+
+    # Identity / scope
+    task_id: uuid.UUID
+    title: str
+    start: datetime
+    end: datetime | None
+
+    task_duration_insight: TaskDurationInsight
+    task_calibration_insight: TaskCalibrationInsight
+    task_interruption_insight: TaskInterruptionInsight
+    task_context_switch_insight: TaskContextSwitchInsight
