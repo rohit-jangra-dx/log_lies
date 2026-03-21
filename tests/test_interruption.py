@@ -1,0 +1,24 @@
+from uuid import UUID, uuid4
+
+import pytest
+from core.domain import Interruptor
+from core.types import Interruption
+
+
+def test_create_interruption_returns_id(interruption_repo):
+    interruptor = Interruptor(interruption_repo)
+
+    i_id = interruptor.add_interruption(title="fake_interruption", task_id=uuid4())
+    assert isinstance(i_id, UUID)
+
+
+def test_stop_interruption_successfully(interruption_repo):
+    interruptor = Interruptor(interruption_repo)
+
+    i_id = interruptor.add_interruption(title="fake_interruption", task_id=uuid4())
+
+    interruptor.stop_interruption()
+
+    obj = interruption_repo.get_interruption(i_id)
+
+    assert isinstance(obj, Interruption) and not obj.end == None

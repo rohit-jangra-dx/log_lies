@@ -1,0 +1,2 @@
+{"log": {"time": "2026-01-20 12:32:25,461", "level": "INFO", "event": "[THIS IS GOOD]", "payload": {"this": "that"}}, "payload": {"this": "that"}}
+{"log": {"time": "2026-01-20 12:33:43,549", "level": "INFO", "event": "[THIS IS GOOD]", "payload": {"this": "that"}}}
