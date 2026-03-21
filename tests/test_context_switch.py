@@ -8,8 +8,8 @@ and which task is currently in context by reading it's magic
 from dataclasses import dataclass
 import pytest
 from uuid import UUID
-from core.domain.context_switcher import ContextSwitcher
-from core.ports.context_switch_repository import ContextSwitchRepository
+from core.domain import ContextSwitcher
+from core.ports import ContextSwitchRepository
 
 
 @dataclass

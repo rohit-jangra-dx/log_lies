@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from uuid import UUID
 
-from core.domain.types import (
+from core.types import (
     Insight,
     TaskDurationInsight,
     TaskCalibrationInsight,
@@ -15,11 +15,12 @@ from core.domain.types import (
     ContextSwitch,
     utc_now,
 )
-from core.ports import task_repository
-from core.ports.context_switch_repository import ContextSwitchRepository
-from core.ports.interruption_repository import InterruptionRepository
-from core.ports.reflection_repository import ReflectionRepository
-from core.ports.task_repository import TaskRepository
+from core.ports import (
+    TaskRepository,
+    ContextSwitchRepository,
+    InterruptionRepository,
+    ReflectionRepository,
+)
 
 
 class Inferencer:

@@ -1,8 +1,8 @@
 from uuid import UUID, uuid4
 
 import pytest
-from core.domain.reflector import Reflector
-from core.domain.types import Complexity
+from core.domain import Reflector
+from core.types import Complexity
 
 
 def test_create_reflection_returns_reflection_id(reflection_repo):

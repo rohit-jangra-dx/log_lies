@@ -3,8 +3,8 @@ from uuid import uuid4
 
 import pytest
 
-from core.domain.inferencer import Inferencer
-from core.domain.types import (
+from core.domain import Inferencer
+from core.types import (
     Complexity,
     ContextSwitch,
     Estimation,

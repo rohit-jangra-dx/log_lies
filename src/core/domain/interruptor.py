@@ -1,6 +1,6 @@
 from uuid import UUID
-from core.domain.types import Interruption
-from core.ports.interruption_repository import InterruptionRepository
+from core.types import Interruption
+from core.ports import InterruptionRepository
 
 
 class Interruptor:

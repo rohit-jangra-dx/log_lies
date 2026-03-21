@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import Complexity, Insight, Task
+from core.types import Complexity, Insight, Task
 
 
 class AppOrchestrator(ABC):
@@ -37,7 +37,7 @@ class AppOrchestrator(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def complete_task(self) -> None:
+    def complete_task(self) -> UUID | None:
         raise NotImplementedError
 
     @abstractmethod

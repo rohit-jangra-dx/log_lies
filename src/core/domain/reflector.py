@@ -1,6 +1,6 @@
 from uuid import UUID
-from core.domain.types import Complexity, Reflection
-from core.ports.reflection_repository import ReflectionRepository
+from core.types import Complexity, Reflection
+from core.ports import ReflectionRepository
 
 
 class Reflector:

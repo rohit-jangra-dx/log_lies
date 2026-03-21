@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import ContextSwitch
-from core.ports.context_switch_repository import ContextSwitchRepository
+from core.types import ContextSwitch
+from core.ports import ContextSwitchRepository
 from infra.db import db
 from infra.util import _dt
 
@@ -24,7 +24,7 @@ class SqliteContextSwitchRepository(ContextSwitchRepository):
                 """,
                 (
                     str(context_switch.id),
-                    str(context_switch.from_),
+                    str(context_switch.from_) if context_switch.from_ else None,
                     str(context_switch.to_),
                     context_switch.start.isoformat(),
                     context_switch.end.isoformat() if context_switch.end else None,
@@ -45,7 +45,7 @@ class SqliteContextSwitchRepository(ContextSwitchRepository):
                 WHERE id = ?
                 """,
                 (
-                    str(context_switch.from_),
+                    str(context_switch.from_) if context_switch.from_ else None,
                     str(context_switch.to_),
                     context_switch.start.isoformat(),
                     context_switch.end.isoformat() if context_switch.end else None,
@@ -65,7 +65,7 @@ class SqliteContextSwitchRepository(ContextSwitchRepository):
 
         return ContextSwitch(
             id=UUID(row["id"]),
-            from_=UUID(row["from_task_id"]),
+            from_=UUID(row["from_task_id"]) if row["from_task_id"] else None,
             to_=UUID(row["to_task_id"]),
             start=datetime.fromisoformat(row["start"]),
             end=_dt(row["end"]),
@@ -82,7 +82,7 @@ class SqliteContextSwitchRepository(ContextSwitchRepository):
             contexts.append(
                 ContextSwitch(
                     id=UUID(row["id"]),
-                    from_=UUID(row["from_task_id"]),
+                    from_=UUID(row["from_task_id"]) if row["from_task_id"] else None,
                     to_=UUID(row["to_task_id"]),
                     start=datetime.fromisoformat(row["start"]),
                     end=_dt(row["end"]),
@@ -99,11 +99,10 @@ class SqliteContextSwitchRepository(ContextSwitchRepository):
             contexts.append(
                 ContextSwitch(
                     id=UUID(row["id"]),
-                    from_=UUID(row["from_task_id"]),
+                    from_=UUID(row["from_task_id"]) if row["from_task_id"] else None,
                     to_=UUID(row["to_task_id"]),
                     start=datetime.fromisoformat(row["start"]),
                     end=_dt(row["end"]),
                 )
             )
         return contexts
-

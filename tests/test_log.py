@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import UUID
 import pytest
 
-from core.domain.task_log import TaskLog
+from core.domain import TaskLog
 
 
 def test_add_task_returns_task_id(task_repo):

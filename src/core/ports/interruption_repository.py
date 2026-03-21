@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import Interruption
+from core.types import Interruption
 
 
 class InterruptionRepository(ABC):

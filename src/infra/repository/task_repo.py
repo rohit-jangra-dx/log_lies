@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import Complexity, Estimation, Task
-from core.ports.task_repository import TaskRepository
+from core.types import Complexity, Estimation, Task
+from core.ports import TaskRepository
 from infra.db import db
 from infra.util import _dt
 

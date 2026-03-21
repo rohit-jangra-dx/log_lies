@@ -59,7 +59,7 @@ def init_db():
             """
         CREATE TABLE IF NOT EXISTS context_switches (
             id TEXT PRIMARY KEY,
-            from_task_id TEXT NOT NULL,
+            from_task_id TEXT,
             to_task_id TEXT NOT NULL,
             start TEXT NOT NULL,
             end TEXT,

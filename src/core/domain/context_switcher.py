@@ -8,9 +8,8 @@ How it calculates the current task?
 
 
 from uuid import UUID
-from core.domain.types import ContextSwitch
-from core.ports.context_switch_repository import ContextSwitchRepository
-from core.ports.task_repository import TaskRepository
+from core.types import ContextSwitch
+from core.ports import ContextSwitchRepository, TaskRepository
 
 
 class ContextSwitcher:
@@ -20,7 +19,7 @@ class ContextSwitcher:
         self.c_repo = context_repo
         self.t_repo = task_repo
 
-    def create_context(self, from_: UUID, to_: UUID) -> UUID:
+    def create_context(self, from_: UUID | None, to_: UUID) -> UUID:
         context_switch = ContextSwitch(from_, to_)
         return self.c_repo.create(context_switch)
 

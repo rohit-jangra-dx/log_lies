@@ -1,7 +1,7 @@
 from typing import Iterable
 import uuid
-from core.domain.types import Complexity, Task
-from core.ports.task_repository import TaskRepository
+from core.types import Complexity, Task
+from core.ports import TaskRepository
 
 
 class TaskLog:

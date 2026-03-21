@@ -1,8 +1,8 @@
 from uuid import UUID, uuid4
 
 import pytest
-from core.domain.interruptor import Interruptor
-from core.domain.types import Interruption
+from core.domain import Interruptor
+from core.types import Interruption
 
 
 def test_create_interruption_returns_id(interruption_repo):

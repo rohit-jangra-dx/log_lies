@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import Complexity, Reflection
-from core.ports.reflection_repository import ReflectionRepository
+from core.types import Complexity, Reflection
+from core.ports import ReflectionRepository
 from infra.db import db
 from infra.util import _dt
 
@@ -66,4 +66,3 @@ class SqliteReflectionRepository(ReflectionRepository):
                 )
             )
         return reflections
-

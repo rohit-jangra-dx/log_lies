@@ -4,11 +4,13 @@ import uuid
 import pytest
 from faker import Faker
 
-from core.ports.context_switch_repository import ContextSwitchRepository
-from core.ports.interruption_repository import InterruptionRepository
-from core.ports.reflection_repository import ReflectionRepository
-from core.ports.task_repository import TaskRepository
-from core.domain.types import (
+from core.ports import (
+    ContextSwitchRepository,
+    InterruptionRepository,
+    ReflectionRepository,
+    TaskRepository,
+)
+from core.types import (
     Complexity,
     ContextSwitch,
     Estimation,
@@ -83,6 +85,12 @@ def interruption_repo():
 
         def get_interruption(self, interruption_id: uuid.UUID) -> Interruption:
             return self._interruption[interruption_id]
+
+        def get_last_interruption(self) -> Interruption | None:
+            if not self._interruption:
+                return None
+
+            return next(reversed(self._interruption.values()))
 
         def update_interruption(
             self, interruption_id: uuid.UUID, interruption: Interruption

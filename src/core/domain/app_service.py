@@ -1,7 +1,7 @@
 from typing import Iterable
 from uuid import UUID
-from core.domain.types import Complexity, Insight, Task
-from core.ports.orchestrator import AppOrchestrator
+from core.types import Complexity, Insight, Task
+from core.ports import AppOrchestrator
 
 from .task_log import TaskLog
 from .context_switcher import ContextSwitcher
@@ -48,19 +48,19 @@ class AppService(AppOrchestrator):
 
         # Check if something is already running
         current_task_id = self.context_switcher.resolve_active_task()
-        if current_task_id:
-            # Switch context: park the old task, point to the new one
-            self.context_switcher.create_context(from_=current_task_id, to_=new_task_id)
+        # Switch context: park the old task, point to the new one
+        self.context_switcher.create_context(from_=current_task_id, to_=new_task_id)
 
     def list_tasks(self) -> Iterable[Task]:
         """For now simple list all the task, later add the pagination"""
         return self.task_log.list_tasks()
 
-    def complete_task(self) -> None:
+    def complete_task(self) -> UUID | None:
         """marks the most recent task done"""
         current_task_id = self.context_switcher.resolve_active_task()
         if current_task_id:
             self.task_log.update_task(current_task_id)
+            return current_task_id
 
     def create_interruption(self, title: str) -> None:
         """Logs Interruption in the tasks"""

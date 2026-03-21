@@ -21,7 +21,7 @@ class Complexity(Enum):
 
 @dataclass(frozen=True, slots=True)
 class Estimation:
-    duration: int  # In hours
+    duration: int  # In minutes
     confidence: int
     focus: int
     complexity: Complexity = Complexity.NORMAL
@@ -134,7 +134,7 @@ class Reflection:
 
 @dataclass(slots=True)
 class ContextSwitch:
-    from_: uuid.UUID
+    from_: uuid.UUID | None
     to_: uuid.UUID
     start: datetime = field(default_factory=utc_now)
     end: datetime | None = None

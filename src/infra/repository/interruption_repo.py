@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import Interruption
-from core.ports.interruption_repository import InterruptionRepository
+from core.types import Interruption
+from core.ports import InterruptionRepository
 from infra.db import db
 from infra.util import _dt
 

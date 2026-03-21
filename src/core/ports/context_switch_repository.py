@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Iterable
 from uuid import UUID
 
-from core.domain.types import ContextSwitch
+from core.types import ContextSwitch
 
 
 class ContextSwitchRepository(ABC):
