@@ -15,6 +15,10 @@ class InterruptionRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def get_last_interruption(self) -> Interruption | None:
+        raise NotImplemented
+
+    @abstractmethod
     def update_interruption(
         self, interruption_id: UUID, interruption: Interruption
     ) -> None:

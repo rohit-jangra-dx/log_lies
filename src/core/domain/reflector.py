@@ -1,9 +1,6 @@
 from uuid import UUID
-from core.config.logger import get_logger
 from core.domain.types import Complexity, Reflection
 from core.ports.reflection_repository import ReflectionRepository
-
-log = get_logger(__name__)
 
 
 class Reflector:
@@ -15,6 +12,5 @@ class Reflector:
             focus=focus, task_id=task_id, complexity=complexity
         )
 
-        log.info("reflection added", extra={"payload": reflection})
         self.repo.create_reflection(reflection=reflection)
         return reflection.id

@@ -1,10 +1,7 @@
+from typing import Iterable
 import uuid
 from core.domain.types import Complexity, Task
 from core.ports.task_repository import TaskRepository
-from core.config.logger import get_logger
-
-
-log = get_logger(__name__)
 
 
 class TaskLog:
@@ -28,7 +25,6 @@ class TaskLog:
             complexity=complexity,
         )
 
-        log.info("task created", extra={"payload": task})
         return self.repo.create_task(task)
 
     def update_task(self, task_id: uuid.UUID) -> None:
@@ -36,5 +32,7 @@ class TaskLog:
         task = self.repo.get_task(task_id=task_id)
         task.complete()
 
-        log.info("task updated", extra={"payload": task})
         self.repo.update_task(task_id, task)
+
+    def list_tasks(self) -> Iterable[Task]:
+        return self.repo.get_task_list()

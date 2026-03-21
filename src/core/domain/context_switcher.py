@@ -32,6 +32,7 @@ class ContextSwitcher:
         self.c_repo.update(context_id, context)
 
     def get_recent_task(self) -> UUID | None:
+        """Dumb and simple, returns task from last open context"""
         open_contexts = list(self.c_repo.get_by_open())
 
         if not open_contexts:
@@ -42,6 +43,11 @@ class ContextSwitcher:
         return latest_context.to_
 
     def resolve_active_task(self) -> UUID | None:
+        """
+        It grabs all open contexts, checks every
+        task it was opened on (ctx.to) for completeness.
+        Closes contexts and move on to find real ative task.
+        """
         open_contexts = sorted(
             self.c_repo.get_by_open(),
             key=lambda ctx: ctx.start,
