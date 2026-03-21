@@ -10,6 +10,7 @@ interruption stop
 reflect --focus 5 --complexity normal
 """
 from typing import Annotated
+from uuid import UUID
 import typer
 
 from core.ports import AppOrchestrator
@@ -19,8 +20,13 @@ from infra import init_db
 app = typer.Typer()
 task_app = typer.Typer()
 interruption_app = typer.Typer()
+reflection_app = typer.Typer()
+inference_app = typer.Typer()
+
 app.add_typer(task_app, name="task")
 app.add_typer(interruption_app, name="interruption")
+app.add_typer(reflection_app, name="reflection")
+app.add_typer(inference_app, name="inference")
 
 
 class State:
@@ -111,3 +117,18 @@ def stop_interruption():
     service = get_service()
     service.stop_interruption()
     typer.secho("Interruption stopped.", fg=typer.colors.GREEN)
+
+
+# -- Reflections ---------------------------------------------
+@reflection_app.command("add")
+def reflection_start(
+    task_id: Annotated[UUID, typer.Option("-t")],
+    focus: Annotated[int, typer.Option("--focus", "-f", min=1, max=10)] = 5,
+    complexity: Annotated[
+        Complexity, typer.Option("--complexity", "--c")
+    ] = Complexity.NORMAL,
+):
+    """Add reflection to a task"""
+    service = get_service()
+    service.write_reflection(task_id=task_id, focus=focus, complexity=complexity)
+    typer.secho(f"Reflection added for {task_id}", fg=typer.colors.GREEN)

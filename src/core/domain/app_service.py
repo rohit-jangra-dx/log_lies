@@ -76,7 +76,7 @@ class AppService(AppOrchestrator):
         self, task_id: UUID, focus: int = 5, complexity: Complexity = Complexity.NORMAL
     ) -> None:
         self.reflector.add_reflection(
-            focus=0, task_id=task_id, complexity=Complexity.EASY
+            focus=focus, task_id=task_id, complexity=Complexity.EASY
         )
 
     def generate_insight(self, task_id: UUID) -> Insight | None:
