@@ -25,7 +25,7 @@ def test_get_insight_by_task_computes_basic_metrics(
 ):
     # Planned 2h, actually took 3h
     estimation = Estimation(
-        duration=2, confidence=7, focus=5, complexity=Complexity.NORMAL
+        duration=120, confidence=7, focus=5, complexity=Complexity.NORMAL
     )
     task = Task(
         title="estimate vs actual",

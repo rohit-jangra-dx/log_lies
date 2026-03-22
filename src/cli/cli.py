@@ -132,3 +132,100 @@ def reflection_start(
     service = get_service()
     service.write_reflection(task_id=task_id, focus=focus, complexity=complexity)
     typer.secho(f"Reflection added for {task_id}", fg=typer.colors.GREEN)
+
+
+# -- Inference ------------------------------------------------
+@inference_app.command("get")
+def get_inference(task_id: Annotated[UUID, typer.Option("-t")]):
+    """Get Inference on given Task"""
+    service = get_service()
+    insight = service.generate_insight(task_id=task_id)
+    if insight is None:
+        typer.secho("No insight found for this task.", fg=typer.colors.YELLOW)
+        raise typer.Exit()
+
+    # ── Header ──────────────────────────────────────────────
+    typer.secho(f"\n  {insight.title}", fg=typer.colors.BRIGHT_WHITE, bold=True)
+    status = "completed" if insight.end else "in progress"
+    typer.secho(
+        f"  {status} · started {insight.start.strftime('%b %d, %H:%M')}\n",
+        fg=typer.colors.BRIGHT_BLACK,
+    )
+
+    # ── Duration ────────────────────────────────────────────
+    d = insight.task_duration_insight
+    typer.secho("  Duration", fg=typer.colors.CYAN, bold=True)
+    typer.echo(f"    planned   {d.planned_minutes} min")
+    if d.actual_minutes is not None:
+        typer.echo(f"    actual    {d.actual_minutes} min")
+    if d.error_ratio is not None:
+        over = d.error_ratio > 1
+        color = typer.colors.RED if over else typer.colors.GREEN
+        label = f"{'over' if over else 'under'} by {abs(d.error_minutes)} min ({d.error_ratio:.2f}x)"  # type: ignore
+        typer.secho(f"    estimate  {label}", fg=color)
+
+    # ── Calibration ─────────────────────────────────────────
+    c = insight.task_calibration_insight
+    typer.secho("\n  Calibration", fg=typer.colors.CYAN, bold=True)
+    typer.echo(f"    complexity   planned={c.planned_complexity.value}", nl=False)
+    if c.reflected_complexity:
+        match = "✓" if c.difficulty_match else "✗"
+        color = typer.colors.GREEN if c.difficulty_match else typer.colors.RED
+        typer.secho(f"  actual={c.reflected_complexity.value} {match}", fg=color)
+    else:
+        typer.echo("  actual=—")
+    typer.echo(f"    confidence   {c.planned_confidence}/10", nl=False)
+    if c.average_reflected_focus is not None:
+        typer.echo(
+            f"  avg focus={c.average_reflected_focus:.1f}/10 ({c.reflection_count} reflections)"
+        )
+    else:
+        typer.echo("  no reflections yet")
+
+    # ── Interruptions ────────────────────────────────────────
+    i = insight.task_interruption_insight
+    typer.secho("\n  Interruptions", fg=typer.colors.CYAN, bold=True)
+    typer.echo(f"    count   {i.interruption_count}")
+    if i.interruption_count > 0:
+        typer.echo(f"    total   {i.interruption_total_minutes} min", nl=False)
+        if i.interruption_ratio is not None:
+            typer.secho(
+                f"  ({i.interruption_ratio:.0%} of task time)", fg=typer.colors.YELLOW
+            )
+        else:
+            typer.echo("")
+
+    # ── Context Switches ────────────────────────────────────
+    cs = insight.task_context_switch_insight
+    typer.secho("\n  Context Switches", fg=typer.colors.CYAN, bold=True)
+    typer.echo(f"    in    {cs.context_switches_in}")
+    typer.echo(f"    out   {cs.context_switches_out}")
+    if cs.context_switch_rate_per_hour is not None:
+        typer.echo(f"    rate  {cs.context_switch_rate_per_hour:.1f}/hr")
+
+    typer.echo("")
+
+
+"""
+Output will look like:
+  Fix login bug
+  in progress · started Mar 21, 10:51
+
+  Duration
+    planned   60 min
+    actual    85 min
+    estimate  over by 25 min (1.4x)
+
+  Calibration
+    complexity   planned=Normal  actual=Hard ✗
+    confidence   7/10  avg focus=6.2/10 (2 reflections)
+
+  Interruptions
+    count   3
+    total   12 min  (14% of task time)
+
+  Context Switches
+    in    1
+    out   2
+    rate  1.4/hr
+"""

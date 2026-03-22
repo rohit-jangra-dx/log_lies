@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from uuid import UUID
 
 from core.types import (
@@ -103,8 +103,6 @@ class Inferencer:
         reflections: list[Reflection],
         contexts: list[ContextSwitch],
     ) -> Insight:
-        planned_minutes = task.estimation.duration * 60
-
         # Actual duration and basic error metrics
         task_duration_insight = self._get_task_duration_insight(task)
 
@@ -137,7 +135,7 @@ class Inferencer:
 
     def _get_task_duration_insight(self, task: Task) -> TaskDurationInsight:
         """helper for calculating task time durations"""
-        planned_minutes = task.estimation.duration * 60
+        planned_minutes = task.estimation.duration
 
         if task.end is None:
             actual_minutes = None
