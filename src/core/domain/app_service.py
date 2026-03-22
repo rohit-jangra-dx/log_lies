@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Iterable
 from uuid import UUID
 from core.types import Complexity, Insight, Task
@@ -76,8 +77,13 @@ class AppService(AppOrchestrator):
         self, task_id: UUID, focus: int = 5, complexity: Complexity = Complexity.NORMAL
     ) -> None:
         self.reflector.add_reflection(
-            focus=focus, task_id=task_id, complexity=Complexity.EASY
+            focus=focus, task_id=task_id, complexity=complexity
         )
 
     def generate_insight(self, task_id: UUID) -> Insight | None:
         return self.inferencer.get_insight_by_task(task_id=task_id)
+
+    def generate_insights_by_range(
+        self, start: datetime, end: datetime
+    ) -> list[Insight]:
+        return self.inferencer.get_insight_by_time_line(start=start, end=end)

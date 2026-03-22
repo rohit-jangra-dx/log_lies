@@ -5,6 +5,7 @@ Contains orchestrator ABC used by cli to talk to domain
 from abc import ABC, abstractmethod
 from typing import Iterable
 from uuid import UUID
+from datetime import datetime
 
 from core.types import Complexity, Insight, Task
 
@@ -60,4 +61,10 @@ class AppOrchestrator(ABC):
 
     @abstractmethod
     def generate_insight(self, task_id: UUID) -> Insight | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def generate_insights_by_range(
+        self, start: datetime, end: datetime
+    ) -> list[Insight]:
         raise NotImplementedError

@@ -16,6 +16,7 @@ from infra.repository import (
 )
 
 from .cli import app, state
+from . import inferencer_commands
 
 
 def main():
